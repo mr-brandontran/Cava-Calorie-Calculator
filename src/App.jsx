@@ -4,6 +4,7 @@ import ChipotleContextBar from './components/ChipotleContextBar';
 import CategoryNav from './components/CategoryNav';
 import CategorySection from './components/CategorySection';
 import StickyBottomBar from './components/StickyBottomBar';
+import CavaFaq from './components/CavaFaq';
 import Footer from './components/Footer';
 import DietaryModal from './components/DietaryModal';
 import NutritionFactsModal from './components/NutritionFactsModal';
@@ -288,6 +289,9 @@ export default function App() {
               />
             ))}
           </div>
+
+          {/* SEO Content & FAQ Section */}
+          <CavaFaq />
         </div>
       </main>
 
