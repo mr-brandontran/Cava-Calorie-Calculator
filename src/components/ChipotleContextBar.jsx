@@ -5,6 +5,7 @@ export default function ChipotleContextBar({
   title = "BUILD YOUR BOWL",
   totals,
   onOpenNutrition,
+  onOpenAllergens,
   onOpenFilters,
   filterCount = 0,
   onReset,
@@ -23,21 +24,25 @@ export default function ChipotleContextBar({
               {title}
             </h1>
 
-            {/* Sub-links (Allergen Statement, Full Nutrition Facts, Preferences, Reset) */}
+            {/* Sub-links (Allergen Statement, Official Nutrition Facts, Preferences, Reset) */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#2B110B] mt-2.5 font-sans font-semibold">
               <button
-                onClick={onOpenNutrition}
+                onClick={onOpenAllergens}
                 className="underline underline-offset-2 hover:text-[#451400] transition-colors"
+                title="View CAVA Allergen Statement & Guidelines"
               >
                 Allergen Statement
               </button>
               <span className="text-gray-300">|</span>
-              <button
-                onClick={onOpenNutrition}
+              <a
+                href="https://cava.com/nutrition"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="underline underline-offset-2 hover:text-[#451400] transition-colors"
+                title="View Official CAVA Nutrition Guide"
               >
-                Full Nutrition Facts
-              </button>
+                Full Nutrition Facts ↗
+              </a>
               <span className="text-gray-300">|</span>
               <button
                 onClick={onOpenFilters}

@@ -8,6 +8,7 @@ import CavaFaq from './components/CavaFaq';
 import Footer from './components/Footer';
 import DietaryModal from './components/DietaryModal';
 import NutritionFactsModal from './components/NutritionFactsModal';
+import AllergenStatementModal from './components/AllergenStatementModal';
 import { MENU_CATEGORIES } from './data/cavaMenuData';
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
   // Modals
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [isNutritionModalOpen, setIsNutritionModalOpen] = useState(false);
+  const [isAllergenModalOpen, setIsAllergenModalOpen] = useState(false);
   
   // Dietary Preferences Filter state
   const [filters, setFilters] = useState({
@@ -245,9 +247,6 @@ export default function App() {
     <div className="min-h-screen bg-white pb-28 text-chipotle-text flex flex-col font-sans">
       {/* 1. Global Navigation Bar */}
       <Header
-        filterCount={activeFilterCount}
-        onOpenFilters={() => setIsFilterModalOpen(true)}
-        onOpenNutrition={() => setIsNutritionModalOpen(true)}
         selectedCount={selectedCount}
         onReset={handleReset}
       />
@@ -257,6 +256,7 @@ export default function App() {
         title="BUILD YOUR BOWL"
         totals={totals}
         onOpenNutrition={() => setIsNutritionModalOpen(true)}
+        onOpenAllergens={() => setIsAllergenModalOpen(true)}
         onOpenFilters={() => setIsFilterModalOpen(true)}
         filterCount={activeFilterCount}
         onReset={handleReset}
@@ -323,6 +323,15 @@ export default function App() {
         onClose={() => setIsNutritionModalOpen(false)}
         totals={totals}
         selectedItemsList={selectedItemsList}
+      />
+
+      <AllergenStatementModal
+        isOpen={isAllergenModalOpen}
+        onClose={() => setIsAllergenModalOpen(false)}
+        onOpenFilters={() => {
+          setIsAllergenModalOpen(false);
+          setIsFilterModalOpen(true);
+        }}
       />
     </div>
   );
