@@ -1,164 +1,191 @@
 import React, { useState } from 'react';
-import { X, Copy, Check, Share2 } from 'lucide-react';
-import { FDA_DAILY_VALUES } from '../data/cavaMenuData';
+import { X, Copy, Check, FileText } from 'lucide-react';
 
 export default function NutritionFactsModal({ isOpen, onClose, totals, selectedItemsList }) {
-  if (!isOpen) return null;
-
   const [copied, setCopied] = useState(false);
 
-  // Helper for FDA % Daily Values
-  const getDV = (val, max) => Math.round((val / max) * 100);
+  if (!isOpen) return null;
+
+  // FDA % Daily Values based on a 2,000 calorie diet
+  const dvFat = Math.round((totals.totalFat / 78) * 100);
+  const dvSatFat = Math.round((totals.satFat / 20) * 100);
+  const dvChol = Math.round((totals.chol / 300) * 100);
+  const dvSodium = Math.round((totals.sodium / 2300) * 100);
+  const dvCarb = Math.round((totals.carb / 275) * 100);
+  const dvFiber = Math.round((totals.fiber / 28) * 100);
 
   const handleCopy = () => {
-    const lines = [
-      '🥗 My CAVA Meal Breakdown:',
-      `Total Calories: ${totals.cal} kcal`,
-      `Protein: ${totals.protein}g | Carbs: ${totals.carb}g | Total Fat: ${totals.totalFat}g`,
-      `Sodium: ${totals.sodium}mg | Fiber: ${totals.fiber}g | Sugar: ${totals.sugar}g | Sat Fat: ${totals.satFat}g`,
-      '',
-      'Ingredients:',
-      ...selectedItemsList.map(
-        (i) => `• ${i.name} (${i.portionLabel ? i.portionLabel : i.quantity ? `x${i.quantity}` : '1x'}) - ${i.itemCal} cal`
-      )
-    ];
+    const text = `My CAVA Meal Nutrition:
+Calories: ${totals.cal} kcal
+Total Fat: ${totals.totalFat}g (${dvFat}% DV)
+  - Saturated Fat: ${totals.satFat}g (${dvSatFat}% DV)
+  - Trans Fat: ${totals.transFat}g
+Cholesterol: ${totals.chol}mg (${dvChol}% DV)
+Sodium: ${totals.sodium}mg (${dvSodium}% DV)
+Total Carbohydrates: ${totals.carb}g (${dvCarb}% DV)
+  - Dietary Fiber: ${totals.fiber}g (${dvFiber}% DV)
+  - Total Sugars: ${totals.sugar}g
+Protein: ${totals.protein}g
 
-    navigator.clipboard.writeText(lines.join('\n'));
+Calculated with CAVA Nutrition Calculator`;
+
+    navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs transition-opacity">
+    <div 
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs transition-opacity animate-fade-in"
+      onClick={onClose}
+    >
+      {/* Modal Surface */}
       <div 
-        className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden transition-all"
+        className="bg-white w-full max-w-md rounded-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden font-sans border border-[#E5E0DB]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between bg-cava-cream">
-          <h3 className="font-bold text-sm text-cava-charcoal flex items-center gap-1.5">
-            Nutrition Facts & Summary
-          </h3>
+        <div className="px-5 py-4 border-b border-[#E5E0DB] flex items-center justify-between bg-[#FAF8F5]">
+          <div className="flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-full bg-[#451400]/10 text-[#451400] flex items-center justify-center flex-shrink-0">
+              <FileText size={16} strokeWidth={2.5} />
+            </div>
+            <h3 className="font-condensed font-black uppercase text-base text-[#451400] tracking-tight">
+              Nutrition Facts & Summary
+            </h3>
+          </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white text-cava-charcoal hover:bg-cava-sand flex items-center justify-center"
-            aria-label="Close"
+            className="w-8 h-8 rounded-full bg-white text-[#451400] hover:bg-gray-100 flex items-center justify-center border border-[#E5E0DB] transition-all"
+            aria-label="Close modal"
           >
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
 
-        {/* Scrollable Body */}
-        <div className="p-5 overflow-y-auto space-y-5">
-          {/* Authentic FDA Label Box */}
-          <div className="border-2 border-black p-4 font-sans bg-white text-black shadow-xs">
-            <h2 className="text-3xl font-black tracking-tight leading-none">Nutrition Facts</h2>
-            <div className="text-xs border-b border-black pb-1 mb-1">
-              <span>1 Serving per custom order</span>
+        {/* Scrollable Body: Official FDA-Style Nutrition Facts Panel */}
+        <div className="p-5 overflow-y-auto space-y-4">
+          <div className="border-[2px] border-black p-4 font-sans text-black bg-white rounded-sm">
+            {/* Header */}
+            <h2 className="text-3xl font-black leading-none tracking-tight font-condensed uppercase">
+              Nutrition Facts
+            </h2>
+            <div className="text-xs border-b border-black pb-1 mt-1 font-medium">
+              1 serving per custom bowl / meal
             </div>
-            
-            <div className="flex justify-between items-baseline font-bold text-xs border-b-8 border-black pb-1 mb-2">
+
+            {/* Serving Size */}
+            <div className="flex justify-between items-baseline font-bold text-sm border-b-[8px] border-black py-1">
               <span>Serving size</span>
-              <span>1 Custom Meal</span>
+              <span>1 Custom Bowl</span>
             </div>
 
-            <div className="flex justify-between items-baseline border-b-4 border-black pb-1">
-              <div>
-                <span className="text-xs font-bold block">Amount per serving</span>
-                <span className="text-3xl font-black num-tabular">Calories</span>
+            {/* Calories */}
+            <div className="border-b-[4px] border-black py-1">
+              <div className="text-xs font-bold leading-none">Amount per serving</div>
+              <div className="flex justify-between items-baseline leading-none mt-1">
+                <span className="text-3xl font-black font-condensed">Calories</span>
+                <span className="text-3xl font-black font-condensed num-tabular">{totals.cal}</span>
               </div>
-              <span className="text-4xl font-black num-tabular">{totals.cal}</span>
             </div>
 
+            {/* % Daily Value Statement */}
             <div className="text-right text-[11px] font-bold border-b border-black py-1">
               % Daily Value*
             </div>
 
-            {/* Total Fat */}
-            <div className="flex justify-between text-xs py-1 border-b border-gray-300">
-              <span>
-                <strong className="font-bold">Total Fat</strong> {totals.totalFat}g
-              </span>
-              <strong className="font-bold num-tabular">{getDV(totals.totalFat, FDA_DAILY_VALUES.totalFat)}%</strong>
+            {/* Nutrient Rows */}
+            <div className="text-xs divide-y divide-black/80">
+              {/* Total Fat */}
+              <div className="flex justify-between py-1">
+                <span>
+                  <strong className="font-bold">Total Fat</strong> {totals.totalFat}g
+                </span>
+                <span className="font-bold num-tabular">{dvFat}%</span>
+              </div>
+
+              {/* Saturated Fat */}
+              <div className="flex justify-between py-1 pl-4 text-[11px]">
+                <span>Saturated Fat {totals.satFat}g</span>
+                <span className="font-bold num-tabular">{dvSatFat}%</span>
+              </div>
+
+              {/* Trans Fat */}
+              <div className="flex justify-between py-1 pl-4 text-[11px]">
+                <span>Trans Fat {totals.transFat}g</span>
+                <span></span>
+              </div>
+
+              {/* Cholesterol */}
+              <div className="flex justify-between py-1">
+                <span>
+                  <strong className="font-bold">Cholesterol</strong> {totals.chol}mg
+                </span>
+                <span className="font-bold num-tabular">{dvChol}%</span>
+              </div>
+
+              {/* Sodium */}
+              <div className="flex justify-between py-1">
+                <span>
+                  <strong className="font-bold">Sodium</strong> {totals.sodium}mg
+                </span>
+                <span className="font-bold num-tabular">{dvSodium}%</span>
+              </div>
+
+              {/* Total Carbohydrate */}
+              <div className="flex justify-between py-1">
+                <span>
+                  <strong className="font-bold">Total Carbohydrate</strong> {totals.carb}g
+                </span>
+                <span className="font-bold num-tabular">{dvCarb}%</span>
+              </div>
+
+              {/* Dietary Fiber */}
+              <div className="flex justify-between py-1 pl-4 text-[11px]">
+                <span>Dietary Fiber {totals.fiber}g</span>
+                <span className="font-bold num-tabular">{dvFiber}%</span>
+              </div>
+
+              {/* Total Sugars */}
+              <div className="flex justify-between py-1 pl-4 text-[11px]">
+                <span>Total Sugars {totals.sugar}g</span>
+                <span></span>
+              </div>
+
+              {/* Protein */}
+              <div className="flex justify-between py-1 border-t-[8px] border-black">
+                <span>
+                  <strong className="font-black text-sm">Protein</strong> {totals.protein}g
+                </span>
+                <span className="font-bold num-tabular">
+                  {Math.round((totals.protein / 50) * 100)}%
+                </span>
+              </div>
             </div>
 
-            {/* Saturated Fat */}
-            <div className="flex justify-between text-xs py-1 pl-4 border-b border-gray-300">
-              <span>Saturated Fat {totals.satFat}g</span>
-              <strong className="font-bold num-tabular">{getDV(totals.satFat, FDA_DAILY_VALUES.satFat)}%</strong>
-            </div>
-
-            {/* Trans Fat */}
-            <div className="flex justify-between text-xs py-1 pl-4 border-b border-gray-300">
-              <span>Trans Fat {totals.transFat}g</span>
-              <span></span>
-            </div>
-
-            {/* Cholesterol */}
-            <div className="flex justify-between text-xs py-1 border-b border-gray-300">
-              <span>
-                <strong className="font-bold">Cholesterol</strong> {totals.chol}mg
-              </span>
-              <strong className="font-bold num-tabular">{getDV(totals.chol, FDA_DAILY_VALUES.chol)}%</strong>
-            </div>
-
-            {/* Sodium */}
-            <div className="flex justify-between text-xs py-1 border-b border-gray-300">
-              <span>
-                <strong className="font-bold">Sodium</strong> {totals.sodium}mg
-              </span>
-              <strong className="font-bold num-tabular">{getDV(totals.sodium, FDA_DAILY_VALUES.sodium)}%</strong>
-            </div>
-
-            {/* Total Carbohydrates */}
-            <div className="flex justify-between text-xs py-1 border-b border-gray-300">
-              <span>
-                <strong className="font-bold">Total Carbohydrate</strong> {totals.carb}g
-              </span>
-              <strong className="font-bold num-tabular">{getDV(totals.carb, FDA_DAILY_VALUES.carb)}%</strong>
-            </div>
-
-            {/* Dietary Fiber */}
-            <div className="flex justify-between text-xs py-1 pl-4 border-b border-gray-300">
-              <span>Dietary Fiber {totals.fiber}g</span>
-              <strong className="font-bold num-tabular">{getDV(totals.fiber, FDA_DAILY_VALUES.fiber)}%</strong>
-            </div>
-
-            {/* Total Sugars */}
-            <div className="flex justify-between text-xs py-1 pl-4 border-b border-gray-300">
-              <span>Total Sugars {totals.sugar}g</span>
-              <span></span>
-            </div>
-
-            {/* Protein */}
-            <div className="flex justify-between text-xs py-1 border-b-8 border-black">
-              <span>
-                <strong className="font-bold">Protein</strong> {totals.protein}g
-              </span>
-              <strong className="font-bold num-tabular">{getDV(totals.protein, FDA_DAILY_VALUES.protein)}%</strong>
-            </div>
-
-            <div className="text-[9px] text-gray-600 pt-1 leading-tight">
-              *The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.
+            {/* Footnote */}
+            <div className="border-t-[4px] border-black pt-1.5 mt-1 text-[9px] leading-tight text-gray-700">
+              *The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice. Handcrafted meals may vary.
             </div>
           </div>
 
           {/* Selected Ingredients Breakdown */}
-          {selectedItemsList.length > 0 && (
-            <div className="bg-cava-cream/60 rounded-xl p-4 border border-cava-border/70">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-cava-charcoal mb-2.5">
-                Included Items in This Meal ({selectedItemsList.length})
+          {selectedItemsList && selectedItemsList.length > 0 && (
+            <div className="bg-[#FAF8F5] rounded-xl p-4 border border-[#E5E0DB]">
+              <h4 className="text-xs font-condensed font-bold uppercase tracking-wider text-[#451400] mb-2.5">
+                Ingredients in this Bowl ({selectedItemsList.length}):
               </h4>
-              <ul className="divide-y divide-cava-border/40 text-xs">
+              <ul className="divide-y divide-[#E5E0DB] text-xs">
                 {selectedItemsList.map((item, idx) => (
-                  <li key={idx} className="py-2 flex items-center justify-between">
+                  <li key={idx} className="py-1.5 flex justify-between items-center">
                     <div>
-                      <span className="font-semibold text-cava-charcoal">{item.name}</span>
-                      <span className="text-[11px] text-cava-muted ml-1.5">
-                        {item.portionLabel ? `(${item.portionLabel})` : item.quantity ? `(x${item.quantity})` : ''}
+                      <span className="font-semibold text-[#2B110B]">{item.name}</span>
+                      <span className="text-[11px] text-[#6E6E6E] ml-1.5">
+                        {item.portionLabel ? `(${item.portionLabel})` : ''}
+                        {item.quantity > 1 ? ` ×${item.quantity}` : ''}
                       </span>
                     </div>
-                    <span className="font-bold text-cava-charcoal num-tabular">
+                    <span className="font-bold text-[#451400] num-tabular">
                       {item.itemCal} cal
                     </span>
                   </li>
@@ -169,18 +196,20 @@ export default function NutritionFactsModal({ isOpen, onClose, totals, selectedI
         </div>
 
         {/* Action Button Footer */}
-        <div className="p-4 border-t border-gray-200 bg-cava-cream flex items-center justify-between safe-bottom">
+        <div className="px-5 py-4 border-t border-[#E5E0DB] bg-[#FAF8F5] flex items-center justify-between safe-bottom">
           <button
+            type="button"
             onClick={handleCopy}
-            className="flex items-center space-x-1.5 text-xs font-bold text-cava-olive hover:text-cava-oliveDark bg-white px-4 py-2.5 rounded-xl border border-cava-border shadow-2xs active:scale-95 transition-all"
+            className="flex items-center space-x-1.5 text-xs font-condensed font-bold uppercase tracking-wider text-[#451400] hover:bg-gray-100 bg-white px-4 py-2.5 rounded-[4px] border border-[#E5E0DB] shadow-2xs active:scale-95 transition-all cursor-pointer"
           >
             {copied ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
-            <span>{copied ? 'Copied to Clipboard!' : 'Copy Summary'}</span>
+            <span>{copied ? 'Copied!' : 'Copy Summary'}</span>
           </button>
 
           <button
+            type="button"
             onClick={onClose}
-            className="bg-cava-olive hover:bg-cava-oliveDark text-white px-5 py-2.5 rounded-xl font-bold text-xs tracking-wide shadow-sm active:scale-95 transition-all"
+            className="bg-[#451400] hover:bg-[#330E00] text-white px-6 py-2.5 rounded-[4px] font-condensed font-bold text-xs uppercase tracking-wider shadow-xs active:scale-98 transition-all cursor-pointer"
           >
             Done
           </button>
